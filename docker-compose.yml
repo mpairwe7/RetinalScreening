@@ -1,83 +1,48 @@
-version: '3.8'
-
 services:
-  retinal-api-gpu:
-    image: landwind/retinal-screening-gpu:latest
-    container_name: retinal-screening-gpu
+  backend:
     build:
-      context: .
+      context: ./backend
       dockerfile: Dockerfile
+    container_name: retinal-backend
     ports:
       - "8080:8080"
     environment:
-      - MODEL_PATH=/app/models/exports/best_model.pth
-      - API_HOST=0.0.0.0
-      - API_PORT=8080
-      - LOG_LEVEL=INFO
-      - CUDA_VISIBLE_DEVICES=0
+      APP_ENV: production
+      LOG_LEVEL: INFO
+      MODEL_PATH: /models/best_model_mobile.pth
+      MODEL_DEVICE: auto
+      ALLOW_DEMO_MODE: "false"
+      EXPOSE_API_DOCS: "false"
+      API_KEY: ${API_KEY:?API_KEY must be set}
+      REQUIRE_PREDICT_API_KEY: "true"
+      PREDICTION_RATE_LIMIT_PER_MINUTE: 60
+      STRICT_FUNDUS_DEFAULT: "true"
+      ALLOW_NON_FUNDUS_OVERRIDE: "false"
+      MINIMUM_FUNDUS_VERDICT: accept
+      CORS_ORIGINS: http://localhost:3000
     volumes:
-      - ./models:/app/models
-      - ./logs:/app/logs
-    deploy:
-      resources:
-        reservations:
-          devices:
-            - driver: nvidia
-              count: 1
-              capabilities: [gpu]
+      - ./models:/models:ro
+    restart: unless-stopped
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/api/v1/readyz"]
       interval: 30s
       timeout: 10s
       retries: 3
       start_period: 40s
-    restart: unless-stopped
-    networks:
-      - retinal-network
 
-  # CPU-only version for testing without GPU
-  retinal-api-cpu:
-    image: landwind/retinal-screening-gpu:latest
-    container_name: retinal-screening-cpu
-    profiles:
-      - cpu
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: retinal-frontend
     ports:
-      - "8081:8080"
+      - "3000:3000"
     environment:
-      - MODEL_PATH=/app/models/exports/best_model.pth
-      - API_HOST=0.0.0.0
-      - API_PORT=8080
-      - LOG_LEVEL=INFO
-      - CUDA_VISIBLE_DEVICES=-1
-    volumes:
-      - ./models:/app/models
-      - ./logs:/app/logs
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 40s
+      NODE_ENV: production
+      NEXT_PUBLIC_API_BASE: /api/backend
+      API_INTERNAL_URL: http://backend:8080
+      API_PROXY_KEY: ${API_KEY:?API_KEY must be set}
+    depends_on:
+      backend:
+        condition: service_healthy
     restart: unless-stopped
-    networks:
-      - retinal-network
-
-networks:
-  retinal-network:
-    driver: bridge
-
-# Usage:
-# GPU mode (default):
-#   docker-compose up -d
-#
-# CPU mode:
-#   docker-compose --profile cpu up -d
-#
-# View logs:
-#   docker-compose logs -f
-#
-# Stop:
-#   docker-compose down
-#
-# Rebuild:
-#   docker-compose up --build -d

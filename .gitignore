@@ -3,77 +3,71 @@ __pycache__/
 *.py[cod]
 *$py.class
 *.so
-.Python
 build/
-develop-eggs/
 dist/
-downloads/
-eggs/
+*.egg-info/
 .eggs/
 
-lib64/
-parts/
-sdist/
-var/
-wheels/
-*.egg-info/
-.installed.cfg
-*.egg
-
-# Virtual Environment
+# Virtual environments
 .venv/
 venv/
-ENV/
 env/
+ENV/
 
-# Jupyter Notebook
+# uv / Node / Bun
+node_modules/
+.next/
+out/
+.turbo/
+.vercel/
+*.tsbuildinfo
+next-env.d.ts
+
+# Testing & linters
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+coverage/
+htmlcov/
+
+# Jupyter
 .ipynb_checkpoints/
-*.ipynb_checkpoints
 
-# PyTorch
-#*.pth
-*.pt
-*.ckpt
+# Models — large weights are tracked via Git LFS (see .gitattributes).
+# Generated artifacts are ignored.
+models/checkpoints/
+models/exports/
 
-# Models
-models/checkpoints/*.pth
-models/checkpoints/*.pt
-models/exports/*.onnx
-models/exports/*.tflite
-
-# Data
-
-*.csv
-*.h5
-*.hdf5
-
-# Logs
+# Logs / runs
 logs/
 *.log
 wandb/
+mlruns/
 
-# IDE
-.vscode/
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Editor / OS
 .idea/
 *.swp
 *.swo
 *~
-
-# OS
 .DS_Store
 Thumbs.db
 
-# Environment variables
-.env
-.env.local
-venv
+# Local tooling artefacts
+.claude/
+.codex
+.cursor/
 
-# Training outputs
-outputs/
-runs/
-mlruns/
+# Local test data — don't commit patient/test fundus images to a public repo by
+# default. Remove this line if your repo is private and you want them tracked.
+/Retinal images/
 
-# Temporary files
+# Misc
 *.tmp
 *.bak
 *.cache

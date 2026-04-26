@@ -3,37 +3,29 @@ title: Retinal Screening
 emoji: 👁
 colorFrom: blue
 colorTo: green
-sdk: streamlit
-sdk_version: "1.28.1"
-app_file: src/streamlit_app.py
+sdk: docker
 pinned: false
 license: mit
-short_description: ML for retinal screening in Ugandan health care
+short_description: AI-assisted retinal screening — FastAPI + Next.js
 ---
 
-# Retinal Screening ML Application
+# Retinal Screening
 
-This is a machine learning application for retinal screening using computer vision models to assist in healthcare diagnostics.
+AI-assisted multi-label retinal screening across **45 conditions** (FastAPI + Next.js).
 
-## Features
+📖 **Full documentation:** [`docs/README.md`](./docs/README.md)
 
-- Deep learning models for retinal image analysis
-- Streamlit web interface
-- Docker deployment ready
-- Model explanations and visualizations
+## Quick start
 
-## Models
+```bash
+# Backend
+cd backend && uv sync && uv run uvicorn app.main:app --reload --port 8080
 
-- Visual Language GNN
-- GraphCLIP Rank models
-- Mobile-optimized models
+# Frontend
+cd frontend && bun install && bun run dev   # http://localhost:3000
+```
 
-## Setup
+Or with Docker: `docker compose up --build`.
 
-1. Install dependencies: `pip install -r requirements.txt`
-2. Run locally: `streamlit run streamlit_app.py`
-3. Or use Docker: `docker-compose up`
-
-## Deployment
-
-Deployed on Hugging Face Spaces with Git LFS for large model files.
+> **For research and clinical screening assistance only. Not a medical device.**
+> All results require confirmation by a qualified ophthalmologist.
